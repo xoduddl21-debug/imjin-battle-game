@@ -1,5 +1,9 @@
 # 임진왜란 3D 전략 게임
 
+[![임진왜란 3D 전략 게임 미리보기](preview.jpg)](https://xoduddl21-debug.github.io/imjin-battle-game/)
+
+**[게임 시작하기](https://xoduddl21-debug.github.io/imjin-battle-game/)**
+
 고등학교 한국사 수업용 3D 실시간 전략 웹게임입니다. 설치 없이 브라우저에서 실행됩니다.
 
 - 본편: 한산도 대첩(1592) → 명량 대첩(1597) → 노량 해전(1598). 앞 전투에서 이기면 다음 전투가 열립니다.
