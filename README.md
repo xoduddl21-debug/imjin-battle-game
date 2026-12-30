@@ -1,6 +1,6 @@
 # 임진왜란 3D 전략 게임
 
-[![임진왜란 3D 전략 게임 미리보기](preview.jpg)](https://xoduddl21-debug.github.io/imjin-battle-game/)
+[![임진왜란 3D 전략 게임 미리보기](assets/thumbnail.jpg)](https://xoduddl21-debug.github.io/imjin-battle-game/)
 
 **[게임 시작하기](https://xoduddl21-debug.github.io/imjin-battle-game/)**
 
