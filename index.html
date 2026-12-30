@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>한산도 대첩 전략 게임</title>
+<meta name="claude:search" content="고등학교 한국사 수업용 3D 실시간 전략 게임. 학생이 배를 직접 몰아 견내량의 일본 함대를 유인하고, 바다에 선을 그어 학익진을 펼치고, 직접 조준해 포격한다. 단계별 조작 훈련이 있다. 청록색 바다와 섬, 판옥선과 거북선이 나오는 해전 시뮬레이션으로, 판단 문제와 작전 보고서, 퀴즈가 있다. 장면마다 회화풍 삽화와 해설 음성, 국악풍 배경음악이 나온다. 전투 중에는 할 일을 하나씩 알려 주고, 끝나면 점수와 다음 판에 바꿀 점을 보여 준다. 시작 전에 역사 배경을, 승리하면 그 뒤의 역사를 지도 모션 그래픽으로 보여 준다. 한산도에서 이기면 명량 대첩이 열린다. 거센 물살을 버티며 대장선으로 홀로 싸우고, 일자진을 친 뒤 물살이 바뀔 때 총공격한다. 명량에서 이기면 노량 해전이 열린다. 밤바다에 숨어 기다리다 기습하고, 불화살로 적선을 태우고, 진린의 배를 구하고, 관음포를 막은 뒤 북을 쳐 마지막 싸움을 이끈다. 밤이 새벽으로 밝아 온다. 번외편으로 진주 대첩(김시민)과 행주 대첩(권율)이 처음부터 열려 있다. 진주에서는 깃발로 위장하고 산대를 부수고 피리로 사기를 북돋우며, 행주에서는 울타리를 두르고 참았다가 화차를 쏘고 불을 끈다.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Song+Myung&display=swap">
+<style>
+:root{color-scheme:dark;--deep:#0b3035;--panel:rgba(9,42,47,.9);--line:rgba(255,255,255,.18);--ink:#fff;--soft:#c9dfdc;--gold:#ffd23c;--red:#d23c2a;--jade:#2b9b82}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--ink);font:16px/1.55 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow:hidden;word-break:keep-all;overflow-wrap:break-word}
+h1,h2,h3{font-family:"Song Myung","Noto Serif KR","Batang",serif;font-weight:400;line-height:1.15;margin:0}
+p{margin:0}
+#sea{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block;outline:none}
+button{font:inherit;color:inherit;min-height:44px;border:1px solid var(--line);background:rgba(255,255,255,.08);border-radius:6px;padding:8px 14px;cursor:pointer}
+button:hover:not(:disabled){background:rgba(255,255,255,.18)}
+button:focus-visible,#sea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.42;cursor:default}#title button:disabled{opacity:1;background:rgba(8,40,46,.86);color:#b9d3d1}
+.go{background:var(--red);border-color:var(--red);font-weight:700}.go:hover:not(:disabled){background:#e24d3a}
+[hidden]{display:none!important}
+#title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(20px,5vw,56px);overflow:auto;background:linear-gradient(90deg,rgba(6,34,39,.88),rgba(6,34,39,.5) 42%,transparent 72%),url(assets/key.webp) 72% 50%/cover}
+@media(max-width:760px) and (orientation:portrait){#title{background:linear-gradient(180deg,var(--deep) 46%,transparent 68%),url(assets/key.webp) 76% 100%/auto 58% no-repeat,var(--deep)}}
+#card .art{display:block;width:calc(100% + 2*var(--pad));max-width:none;height:auto;max-height:30vh;object-fit:cover;margin:calc(-1*var(--pad)) calc(-1*var(--pad)) 18px;border-radius:12px 12px 0 0}
+#card.wide .art{max-height:17vh}
+#rep>.art{display:block;width:100%;height:clamp(150px,38vh,400px);object-fit:cover;object-position:50% 45%}
+#title h1{font-size:clamp(52px,10vw,104px);line-height:1}
+#title .lead{font-size:18px;max-width:31em;margin-top:14px}
+#title .date{color:var(--gold);margin-bottom:10px}
+#title .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;align-items:center}
+#title .go{font-size:19px;padding:12px 30px}
+#title details{max-width:560px;margin-top:24px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--soft);text-decoration:underline}
+.seg{display:flex}.seg button{border-radius:0}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0}.seg [aria-pressed=true]{background:#fff;color:var(--deep);font-weight:700}
+#hud{position:fixed;inset:0;pointer-events:none;display:grid;grid-template:auto 1fr auto/minmax(0,1fr) auto;gap:10px;padding:12px}
+#hud>*{pointer-events:none}#hud button,#map{pointer-events:auto}
+#top{background:var(--panel);border-radius:8px;padding:10px 16px;justify-self:start;width:min(440px,100%)}
+#top h2{font-size:25px}#obj{font-size:15px;color:var(--soft)}
+#steps{display:flex;gap:4px;margin-top:8px}#steps i{height:5px;flex:1;border-radius:3px;background:rgba(255,255,255,.2)}#steps i.on{background:var(--gold)}
+#side{display:grid;gap:8px;justify-items:end;align-content:start;grid-row:span 2}
+#map{width:138px;height:180px;border-radius:8px;border:2px solid rgba(255,255,255,.55);display:block;cursor:pointer}
+#tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:end;max-width:190px}#tools button{padding:6px 11px;background:var(--panel);font-size:14px}
+#mid{align-self:end;justify-self:start;display:grid;gap:8px;max-width:470px}
+#gauges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;margin-top:9px}
+.g{font-size:14px}.g div{display:flex;justify-content:space-between;gap:8px}.g b{font-weight:700;font-variant-numeric:tabular-nums}
+.bar{position:relative;height:9px;border-radius:5px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:3px}.bar i{position:absolute;inset:0 auto 0 0;background:var(--gold)}.bar u{position:absolute;top:0;bottom:0;background:var(--jade)}.bar s{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#fff}
+#msg{background:var(--panel);border-radius:8px;padding:10px 14px;font-size:15px}#msg.alert{background:var(--red)}
+#cmd{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:end}
+#squads,#acts{display:flex;gap:6px;flex-wrap:wrap}
+#squads button{background:var(--panel);text-align:left;padding:7px 12px;line-height:1.3;min-width:92px}#squads [aria-pressed=true]{background:#fff;color:var(--deep)}#squads small{display:block;font-size:13px}
+#acts button{position:relative;overflow:hidden;background:var(--panel);font-weight:700;min-height:56px}#acts .go{background:var(--red)}#acts [aria-pressed=true]{background:#fff;color:var(--deep)}
+#joy{position:relative;width:124px;height:124px;border-radius:50%;background:rgba(9,42,47,.72);border:2px solid rgba(255,255,255,.5);pointer-events:auto;touch-action:none;flex:none;cursor:grab}#joy i{position:absolute;left:36px;top:36px;width:48px;height:48px;border-radius:50%;background:var(--gold)}
+#hands{display:grid;gap:8px;justify-items:end;flex:1}
+#ship{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;background:var(--panel);border-radius:8px;padding:9px 14px;width:min(330px,62vw);font-size:13px}#ship b{display:block;font-weight:500;white-space:nowrap}
+.hint{outline:4px solid var(--gold)!important;outline-offset:3px;animation:hint 1s ease-in-out infinite alternate}@keyframes hint{to{outline-offset:8px}}@media(prefers-reduced-motion:reduce){.hint{animation:none}}
+kbd{display:inline-block;min-width:28px;padding:2px 7px;margin:1px;border-radius:5px;background:#fff;color:var(--deep);font:700 14px/1.45 "Noto Sans KR",sans-serif;text-align:center;box-shadow:0 2px 0 #8fb5b0;white-space:nowrap}
+#keys{background:var(--panel);border-radius:8px;padding:9px 14px;display:grid;gap:5px;font-size:14px;justify-self:start}#keys div{display:flex;gap:10px;align-items:center}#keys span:first-child{flex:0 0 112px}
+#coach{margin-top:10px;font-size:16px}#coach p{margin-bottom:8px}#coach .kv{margin-bottom:10px;border-top:1px solid var(--line);padding-top:7px}#coach .kv div{display:flex;gap:10px;margin-bottom:3px;font-size:15px}#coach .kv span:first-child{flex:0 0 86px;color:var(--soft)}
+#coach .row{display:flex;gap:8px;flex-wrap:wrap}#coach button{font-size:14px;padding:6px 12px}#coach .ok{color:var(--gold);font-weight:700}
+.plan{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:18px;margin-top:12px;align-items:start}.plan svg{width:100%;border-radius:8px;display:block}.plan ol{font-size:15px}.plan li{margin-bottom:8px}@media(max-width:560px){.plan{grid-template-columns:1fr}.plan svg{max-width:210px;margin:auto}}
+#hud.chase #gauges .g:nth-child(-n+2){display:none}#hud.chase #gauges{grid-template-columns:1fr}#hud.chase #gauges .g{display:flex;gap:22px}#coach .now{color:var(--gold);font-weight:700;margin:0}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 28px}.how h3{font-size:22px;margin:14px 0 6px}.how div div{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:4px 10px;padding:6px 0;border-top:1px solid var(--line);font-size:15px}
+#card.wide{width:min(860px,100%)}
+#rope{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);background:var(--red);border-radius:12px;padding:16px 22px;text-align:center;pointer-events:auto;width:min(340px,86vw)}#rope p{font:25px/1.2 "Song Myung",serif;margin-bottom:8px}#rope button{width:100%;min-height:64px;background:#fff;color:#7d1a0e;font-weight:700;font-size:20px;margin-top:12px;touch-action:manipulation}#rope button:hover:not(:disabled){background:#ffe9e4}
+#acts button{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#acts button i{position:absolute;inset:0;background:rgba(0,0,0,.5);transform-origin:left;transform:scaleX(0)}
+#tags span{position:fixed;left:0;top:0;pointer-events:none;font:20px "Song Myung",serif;text-shadow:0 0 5px #06282d,0 0 3px #06282d;white-space:nowrap}
+#dlg{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:flex-start;padding:clamp(12px,3vw,36px);background:linear-gradient(0deg,rgba(5,28,32,.72),transparent 80%);overflow:auto}
+#card{background:var(--deep);border-radius:12px;--pad:clamp(18px,3vw,30px);padding:var(--pad);width:min(640px,100%);max-height:100%;overflow:auto;box-shadow:0 14px 50px rgba(0,0,0,.4)}
+#card h2{font-size:clamp(27px,4.6vw,36px);margin-bottom:10px}#card p+p{margin-top:8px}#card .opts{display:grid;gap:8px;margin-top:16px}#card .opts button{text-align:left}
+#card .opts .no{border-color:var(--red);background:rgba(210,60,42,.25)}#card .opts .yes{border-color:var(--jade);background:var(--jade)}
+#card q{display:block;quotes:none;border-block:1px solid var(--line);padding:10px 0;margin-block:12px;font-family:"Song Myung",serif;font-size:18px}#card .src{font-size:14px;color:var(--soft)}
+#why{margin-top:14px}#card .go{margin-top:16px}
+#rep{position:fixed;inset:0;overflow:auto;background:var(--deep)}
+#rep .in{max-width:1080px;margin:auto;padding:clamp(20px,4vw,52px) max(16px,4vw)}
+#rep h1{font-size:clamp(40px,7vw,64px)}.mark{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,4vw,44px);align-items:center;margin-top:26px}
+.seal{width:clamp(120px,24vw,190px);aspect-ratio:1;background:var(--red);border-radius:14px;padding:9px;transform:rotate(-3deg)}.seal div{height:100%;border:4px solid #fff;border-radius:8px;display:grid;place-content:center;text-align:center}.seal b{font:700 clamp(62px,13vw,104px)/.95 "Noto Sans KR",sans-serif}.seal span{font-size:15px}
+.pts{font-size:clamp(46px,9vw,76px);line-height:1;font-weight:700;font-variant-numeric:tabular-nums}.pts small{font-size:.38em;font-weight:500;color:var(--soft)}
+.scale{position:relative;height:14px;margin:16px 0 30px;background:rgba(255,255,255,.16);border-radius:7px}.scale>i{position:absolute;inset:0 auto 0 0;background:var(--gold);border-radius:7px}.scale span{position:absolute;top:0;height:14px;border-left:2px solid var(--deep)}.scale em{position:absolute;top:17px;left:0;transform:translateX(-50%);font-style:normal;font-size:14px;color:var(--soft)}
+.its{margin-top:22px;display:grid;gap:0}.its>div{display:grid;grid-template-columns:6.4em minmax(0,1fr) 4.6em;gap:2px 14px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.its b:last-of-type{text-align:right;font-variant-numeric:tabular-nums}.its .bar{margin:0;height:12px}.its small{grid-column:2/-1;font-size:14px;color:var(--soft)}
+#rep .adv{list-style-position:outside;max-width:46em}.adv li{margin-bottom:18px;padding-left:4px}.adv h3{font-size:23px;margin-bottom:4px}.adv p{color:var(--soft)}.adv .do{color:#fff;margin-top:4px}
+.src{font-size:14px;color:var(--soft);margin-top:10px;max-width:46em}.src a{color:var(--gold)}
+#film{position:fixed;inset:0;z-index:9;background:var(--deep);overflow:hidden}#fview canvas{position:absolute;inset:0;width:100%;height:100%}
+#fview::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 70% 46% at 0 0,rgba(5,28,32,.86),rgba(5,28,32,.55) 45%,transparent)}
+#fhead{position:absolute;left:clamp(16px,3.5vw,44px);top:clamp(14px,3.5vh,34px);right:16px;pointer-events:none;text-shadow:0 2px 10px rgba(4,24,30,.75)}#fdate{display:inline-block;background:var(--red);border-radius:5px;padding:2px 12px;font-size:clamp(16px,2.3vw,24px);font-weight:700;text-shadow:none}#fkey{font:clamp(30px,5.4vw,62px)/1.15 "Song Myung",serif;margin-top:6px}
+#fhead .in{animation:fin .5s cubic-bezier(.2,.9,.3,1)}@keyframes fin{from{opacity:0;transform:translateX(-28px)}}@media(prefers-reduced-motion:reduce){#fhead .in{animation:none}}
+#ffoot{position:absolute;left:0;right:0;bottom:0;padding:26px clamp(12px,3vw,36px) clamp(10px,2vh,20px);background:linear-gradient(0deg,rgba(5,28,32,.88) 55%,transparent)}#fsub{font-size:clamp(16px,2vw,21px);text-align:center;margin:0 auto 10px;max-width:40em}#fbar{display:flex;gap:5px;margin-bottom:10px}#fbar span{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden}#fbar i{display:block;height:100%;background:var(--gold);transform:scaleX(0);transform-origin:left}
+#fctl{display:flex;gap:8px;flex-wrap:wrap}#fctl .go{margin-left:auto}#fctl [aria-pressed=true]{background:#fff;color:var(--deep)}@media(max-width:480px){#fctl button{padding:8px 10px;font-size:15px}}
+#dlg{z-index:4}
+#mark{position:fixed;left:0;top:0;pointer-events:none;z-index:3}#mark i{position:absolute;left:-32px;top:-32px;width:64px;height:64px;border-radius:50%;border:5px solid var(--gold);box-shadow:0 0 0 2px #06282d,inset 0 0 0 2px #06282d;animation:aim .8s ease-in-out infinite alternate}#mark b{position:absolute;top:36px;left:0;transform:translateX(-50%);white-space:nowrap;background:var(--gold);color:var(--deep);font-size:14px;padding:1px 9px;border-radius:4px}@keyframes aim{to{transform:scale(.8)}}@media(prefers-reduced-motion:reduce){#mark i{animation:none}}
+#coach p b{color:var(--gold)}
+#rep h2{font-size:29px;margin:44px 0 12px}
+.cmp{display:grid;gap:16px;margin-top:24px}.cmp .r{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 12px;align-items:center}.cmp .r>b{grid-row:span 2}
+.cmp .l{display:flex;align-items:center;gap:10px;font-size:15px}.cmp .l i{height:20px;background:var(--gold);border-radius:3px;min-width:2px}.cmp .l.h i{background:#7fb8b0}.cmp .l span{white-space:nowrap}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:8px 40px}.two li{margin-bottom:8px}ul,ol{margin:0;padding-left:1.3em}
+.qz{border-top:1px solid var(--line);padding:16px 0}.qz p{font-weight:700}.qz div{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.qz .yes{background:var(--jade);opacity:1}.qz .no{background:var(--red);opacity:1}.qz em{font-style:normal;font-weight:400;display:block;margin-top:10px;color:var(--soft)}
+.end{display:flex;gap:10px;flex-wrap:wrap;margin:36px 0 12px}
+@media(max-width:640px),(max-height:520px){#keys{font-size:13px;padding:7px 11px;gap:3px}#keys span:first-child{flex-basis:74px}#coach{font-size:14px;margin-top:6px}}
+@media(max-width:640px),(max-height:520px){#hud{padding:8px;gap:6px}#top{padding:8px 12px}#top h2{font-size:20px}#obj{font-size:14px}#map{width:92px;height:120px}#tools{max-width:104px}#squads button{min-width:0;padding:5px 9px;font-size:14px}#acts button{min-height:46px;padding:6px 11px;font-size:15px}#cmd{flex-wrap:nowrap}#joy{width:104px;height:104px}#joy i{left:26px;top:26px}#squads{justify-content:end}#squads small{display:none}#squads button{min-height:44px}#ship{padding:7px 11px}#msg{font-size:14px;padding:8px 11px}.cmp .r{grid-template-columns:1fr}}
+@media(max-height:520px) and (min-width:641px){#tools{max-width:270px}#coach p{margin-bottom:4px}#coach .kv{margin-bottom:6px;padding-top:4px}}
+.unlock{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between;margin-top:30px;padding:20px 24px;border-radius:12px;background:linear-gradient(90deg,rgba(11,48,53,.92) 35%,rgba(11,48,53,.45)),url(assets/n_scout.webp) 50% 60%/cover}#rep .unlock h2{margin:0 0 6px}.unlock div{flex:1 1 300px;max-width:36em}.unlock .go{font-size:18px;padding:12px 26px}
+.s2 #title{background:linear-gradient(90deg,rgba(6,34,39,.88),rgba(6,34,39,.5) 42%,transparent 72%),url(assets/n_key.webp) 72% 50%/cover}
+@media(max-width:760px) and (orientation:portrait){.s2 #title{background:linear-gradient(180deg,var(--deep) 46%,transparent 68%),url(assets/n_key.webp) 68% 100%/auto 58% no-repeat,var(--deep)}}
+.s2 .g b{white-space:nowrap}.g .tide u{left:50%;width:50%;background:rgba(43,155,130,.75)}.g .tide i{background:rgba(255,122,98,.6);width:50%}
+/* 총공격: 도망치는 적이 보이게 안내판을 줄인다 */
+#hud.rush #top{width:min(300px,100%);padding:8px 12px;background:rgba(6,40,45,.82)}#hud.rush #obj,#hud.rush #steps{display:none}#hud.rush #top h2{font-size:18px}#hud.rush #gauges{gap:3px 14px;margin-top:3px;font-size:13px}#hud.rush #coach{font-size:14px;margin-top:5px}#hud.rush #coach p{margin-bottom:2px}#hud.rush #msg{font-size:14px;padding:7px 11px}
+#mark.bare b{display:none}#mark.bare i{border-width:4px}
+.s2 #ship{grid-template-columns:repeat(3,minmax(0,1fr)) auto;width:min(370px,66vw)}.s2 .an{color:var(--soft)}.s2 .an.dn{font-weight:700;color:var(--gold)}
+#hud.fleet #msg{position:fixed;left:12px;bottom:12px;max-width:min(300px,46vw)}@media(max-width:640px) and (orientation:portrait){#hud.fleet #msg{bottom:128px;max-width:72vw}}
+.s3 #title{background:linear-gradient(90deg,rgba(5,22,33,.88),rgba(5,22,33,.5) 42%,transparent 72%),url(assets/o_key.webp) 72% 50%/cover}
+@media(max-width:760px) and (orientation:portrait){.s3 #title{background:linear-gradient(180deg,var(--deep) 46%,transparent 68%),url(assets/o_key.webp) 68% 100%/auto 58% no-repeat,var(--deep)}}
+@media(max-height:620px){.s3 #keys{display:none}}.unlock.u3{background:linear-gradient(90deg,rgba(11,48,53,.92) 35%,rgba(11,48,53,.45)),url(assets/o_scout.webp) 50% 60%/cover}#beat{font-size:19px;padding:14px 26px;touch-action:none}
+@media(max-height:520px) and (min-width:641px){.s2 #top{width:min(320px,100%)}#hud.rush #top{width:250px}}
+/* 가로로 든 휴대전화: 조종간과 버튼을 늘 화면 아래에 붙인다 */
+@media(max-height:520px) and (min-width:561px) and (orientation:landscape){#hud{grid-template-rows:auto 1fr}#cmd{position:fixed;left:8px;right:8px;bottom:8px}#mid{position:fixed;left:120px;bottom:8px;width:min(270px,calc(100vw - 424px));gap:5px}#ship{width:100%!important;gap:6px;padding:5px 9px;font-size:12px}#msg{font-size:13px;padding:6px 9px}#keys{display:none}#top{width:min(320px,100%);padding:6px 11px}#top h2{font-size:18px}#steps{margin-top:5px}#gauges{margin-top:5px;gap:3px 14px}#coach{font-size:13px;margin-top:4px}#coach button{padding:4px 10px;font-size:13px}#coach .kv div{font-size:13px;margin-bottom:1px}#map{width:80px;height:104px}#tools button{padding:4px 9px;font-size:13px}#hands{flex:0 1 auto}}
+.s4 #title{background:linear-gradient(90deg,rgba(6,26,36,.9),rgba(6,26,36,.5) 42%,transparent 72%),url(assets/p_key.webp) 72% 50%/cover}.s5 #title{background:linear-gradient(90deg,rgba(6,26,36,.9),rgba(6,26,36,.5) 42%,transparent 72%),url(assets/q_key.webp) 72% 50%/cover}
+@media(max-width:760px) and (orientation:portrait){.s4 #title{background:linear-gradient(180deg,var(--deep) 52%,transparent 72%),url(assets/p_key.webp) 78% 100%/auto 52% no-repeat,var(--deep)}.s5 #title{background:linear-gradient(180deg,var(--deep) 52%,transparent 72%),url(assets/q_key.webp) 80% 100%/auto 52% no-repeat,var(--deep)}}
+/* 본편 순서판 */
+.track{margin-top:22px;max-width:680px}.track>p{font-size:15px;color:var(--gold)}.stages{list-style:none;margin:8px 0 0;padding:0;display:flex;gap:26px}.stages li{flex:1;min-width:0;position:relative;display:flex}.stages li+li::before{content:"";position:absolute;left:-19px;top:50%;width:9px;height:9px;margin-top:-6px;border:solid var(--gold);border-width:3px 3px 0 0;transform:rotate(45deg)}
+.stages button{position:relative;flex:1;min-width:0;text-align:left;padding:11px 14px;background:linear-gradient(90deg,rgba(9,42,47,.94) 45%,rgba(9,42,47,.4)),var(--art) 60% 45%/cover}.stages button:hover:not(:disabled){background:linear-gradient(90deg,rgba(18,72,80,.94) 45%,rgba(18,72,80,.4)),var(--art) 60% 45%/cover}.stages i{position:absolute;right:10px;top:9px;width:24px;height:24px;border-radius:50%;background:rgba(6,32,38,.85);font:700 14px/24px inherit;font-style:normal;font-size:14px;line-height:24px;text-align:center}.stages span{display:block;color:var(--gold);font-size:17px;font-weight:700}.stages b{display:block;font:24px/1.25 "Song Myung",serif}.stages small{display:block;font-size:14px;color:var(--soft)}.stages [aria-current]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}#title .stages button:disabled{background:rgba(8,32,38,.9);border-style:dashed}#title .stages button:disabled span{color:inherit}
+@media(max-width:760px){.stages{gap:16px}.stages li+li::before{left:-14px;width:7px;height:7px;border-width:2px 2px 0 0}.stages button{padding:9px 9px}.stages b{font-size:18px;white-space:nowrap}.stages span{font-size:15px}.stages small{font-size:12.5px;line-height:1.35}.stages i{right:6px;top:7px;width:20px;height:20px;line-height:20px;font-size:12px}.track{margin-top:16px}}
+@media(max-width:760px) and (orientation:portrait){.track>p,#title .extra>p,#diffnote{display:table;padding:3px 9px;margin-left:-9px;border-radius:6px;background:rgba(6,32,38,.78)}}
+/* 번외편으로 가는 단추 */
+.extra{margin-top:22px}.extra>p{font-size:15px;color:var(--gold)}#title .extra .row,.extra .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}.extra button{text-align:left;min-width:186px;padding:10px 16px;background:linear-gradient(90deg,rgba(9,42,47,.94) 45%,rgba(9,42,47,.35)),var(--art) 60% 45%/cover}.extra button:hover:not(:disabled){background:linear-gradient(90deg,rgba(18,72,80,.94) 45%,rgba(18,72,80,.35)),var(--art) 60% 45%/cover}.extra b{display:block;font:22px/1.2 "Song Myung",serif}.extra small{font-size:14px;color:var(--soft)}.extra.big{margin:36px 0 20px;border-top:1px solid var(--line);padding-top:22px}.extra.big>p{font-size:18px}.extra.big button{flex:1 1 260px;min-height:92px}.extra.big b{font-size:28px}
+@media(max-width:760px) and (orientation:portrait){#title .extra{margin-top:16px}#title .extra .row{flex-wrap:nowrap}#title .extra button{flex:1;min-width:0;padding:9px 11px}#title .extra b{font-size:19px}#title .extra small{font-size:12.5px;white-space:nowrap}#title details{text-shadow:0 1px 5px #06282d,0 0 3px #06282d}}
+@media(max-height:480px) and (max-width:740px){.s4 #squads button{padding:6px 7px;font-size:12.5px}.s4 #squads{gap:4px}.s4 #mid{width:calc(100vw - 488px)!important}}
+@media(max-width:760px) and (orientation:portrait){#title summary{display:inline-block;padding:7px 12px;border-radius:6px;background:rgba(6,32,38,.78)}}
+/* 피리 박자 */
+#pipe{position:fixed;left:50%;top:50%;width:0;height:0}#pipe i{position:absolute;left:-52px;top:-52px;width:104px;height:104px;border-radius:50%}#pipe .t{background:rgba(9,42,47,.6);border:6px solid var(--gold)}#pipe .r{border:6px solid #fff;opacity:0}#pipe b{position:absolute;top:68px;left:0;transform:translateX(-50%);white-space:nowrap;font-size:20px;text-shadow:0 0 6px #06282d}#pipe b.y{color:var(--gold)}#blow{font-size:19px;padding:14px 26px;touch-action:none}
+</style></head><body>
+<div id="app">
+<canvas id="sea" tabindex="0" aria-label="한산도 앞바다 전장. 배를 몰고, 바다를 눌러 포를 쏩니다."></canvas>
+<div id="tags" aria-hidden="true"></div>
+
+<main id="title">
+  <div>
+    <p class="date">1592년 음력 7월 8일, 견내량</p>
+    <h1>한산도 대첩</h1>
+    <p class="lead">적선 73척이 좁은 물길에 들어와 있다. 그대로 치면 우리 판옥선이 불리하다. 삼도의 연합 함대를 이끌고, 싸울 장소부터 직접 고르십시오.</p>
+    <div class="row"><button class="go" id="start" disabled>전장을 준비하는 중</button>
+      <button id="train">조작 훈련</button>
+      <div class="seg" role="group" aria-label="난이도"><button id="easy" aria-pressed="true">기본</button><button id="hard" aria-pressed="false">어려움</button></div></div>
+    <p id="diffnote" style="margin-top:8px;font-size:15px;color:var(--soft)">기본: 조준할 곳과 날개를 그릴 자리를 노란 표시로 알려 줍니다.</p>
+    <details><summary>수업용: 원하는 단계부터 시작</summary><div class="row" style="margin-top:4px"><button data-skip="lure">유인</button><button data-skip="deploy">학익진</button><button data-skip="chase">추격전</button><button data-skip="report">보고서와 퀴즈</button></div></details>
+  </div>
+</main>
+
+<section id="hud" hidden>
+  <div id="top"><h2 id="ph"></h2><p id="obj"></p><div id="steps"><i></i><i></i><i></i><i></i><i></i></div><div id="gauges"></div><div id="coach" role="status" hidden></div></div>
+  <div id="side"><canvas id="map" width="276" height="360" role="img" aria-label="전장 지도"></canvas>
+    <div id="tools"><button id="pause">멈춤</button><button id="fast" aria-pressed="false">1배속</button><button id="follow">시점 복귀</button><button id="snd">소리: 켜짐</button><button id="help">조작법</button><button id="tip" aria-pressed="true">안내판 끔</button></div></div>
+  <div id="mid"><div id="keys"></div><div id="ship"><div><b>포 장전</b><div class="bar"><i id="s1"></i></div></div><div><b>격군 체력</b><div class="bar"><i id="s2" style="background:var(--jade)"></i></div></div><div><b>선체</b><div class="bar"><i id="s3" style="background:#fff"></i></div></div></div><div id="msg" role="status" hidden></div></div>
+  <div id="cmd"><div id="joy" role="img" aria-label="조종간. 끌어서 배를 움직입니다. 키보드는 W A S D 또는 화살표 키"><i></i></div><div id="hands"><div id="acts"></div><div id="squads"></div></div></div>
+  <div id="rope" hidden><p>적이 갈고리를 걸었습니다</p><div class="bar"><i id="r1"></i></div><button id="cut">밧줄 끊기 (연타)</button></div>
+</section>
+<div id="mark" hidden aria-hidden="true"><i></i><b>여기를 쏘십시오</b></div>
+<div id="dlg" hidden><div id="card" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+<section id="rep" hidden></section>
+<section id="film" role="dialog" aria-modal="true" hidden><div id="fview"></div><div id="fhead"><div id="fdate"></div><div id="fkey"></div></div>
+<div id="ffoot"><p id="fsub" role="status"></p><div id="fbar" aria-hidden="true"></div><div id="fctl"><button id="fprev">이전</button><button id="fpause">멈춤</button><button id="fnext">다음</button><button id="fsubs" aria-pressed="false">자막</button><button class="go" id="fskip">건너뛰기</button></div></div></section>
+</div>
+<script src="three.min.js"></script><script src="sim.js"></script><script src="sim2.js"></script><script src="sim3.js"></script><script src="siege.js"></script><script src="scene.js"></script><script src="land.js"></script><script src="sound.js"></script><script src="coast.js"></script><script src="film.js"></script><script src="ui.js"></script><script src="ui2.js"></script><script src="ui3.js"></script><script src="ui4.js"></script><script src="boot.js"></script>
+</body></html>
